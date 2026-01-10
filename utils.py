@@ -6,7 +6,17 @@ def get_cropped_plate(frame: cv2.Mat, coordinates: tuple[int, int, int, int]):
     cropped_plate = frame[y1:y2, x1:x2]
     return cropped_plate
 
-def draw_overlay(frame, full_width, full_height, cropped_width, cropped_height, padding, gap, x1, y1, x2, y2, bg_color, border_color):
+def draw_overlay(frame,
+                 full_width,
+                 full_height,
+                 cropped_width,
+                 cropped_height,
+                 padding,
+                 gap,
+                 x1, y1, x2, y2,
+                 bg_color,
+                 border_color,
+                 label):
     """Draw plate overlay on top of frame"""
     plate_crop = frame[y1:y2, x1:x2]
     if plate_crop.size == 0:
@@ -36,6 +46,7 @@ def draw_overlay(frame, full_width, full_height, cropped_width, cropped_height, 
     frame[oy1:oy2, ox1:ox2] = bg_color
     # Border
     cv2.rectangle(frame, (ox1, oy1), (ox2, oy2), border_color, 2)
+    cv2.putText(frame, label, (x1, y1 - 300), cv2.FONT_HERSHEY_SIMPLEX, 3, border_color, 5)
 
     tx1 = ox1 + padding
     ty1 = oy1 + padding
