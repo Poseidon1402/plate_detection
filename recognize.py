@@ -1,7 +1,9 @@
 import cv2
+import easyocr
 from ultralytics import YOLO
 
-from utils import draw_overlay
+from ocr_handler import ocr_plate
+from utils import draw_overlay, get_cropped_plate
 
 MODEL_PATH = "models/license_plate.pt"
 INPUT_VIDEO = "sample.mp4"
@@ -15,6 +17,8 @@ BG_COLOR = (255, 255, 255)
 BORDER_COLOR = (0, 255, 0)
 
 model = YOLO(MODEL_PATH)
+
+reader = easyocr.Reader(['en', 'fr'], gpu=True)
 
 capture = cv2.VideoCapture(INPUT_VIDEO)
 
@@ -34,7 +38,7 @@ current_frame = 0
 while True:
     ret, frame = capture.read()
     # Temporary to fix the issue
-    if not ret or current_frame == frame_count:
+    if not ret or current_frame == 200:
         break
 
     results = model(frame, verbose=False)[0]
@@ -47,6 +51,12 @@ while True:
 
             # Get coordinates
             x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+
+            # Get cropped plate
+            plate = get_cropped_plate(frame, (x1, x2, y1, y2))
+
+            plate_text, ocr_confidence = ocr_plate(reader, plate)
+            label = plate_text if plate_text else "N/A"
 
             # Show an overlay of the detected plate number
             frame = draw_overlay(
@@ -63,6 +73,7 @@ while True:
                 y2=y2,
                 bg_color=BG_COLOR,
                 border_color=BORDER_COLOR,
+                label=label
             )
     current_frame += 1
     writer.write(frame)
