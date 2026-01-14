@@ -38,7 +38,7 @@ current_frame = 0
 while True:
     ret, frame = capture.read()
     # Temporary to fix the issue
-    if not ret or current_frame == 200:
+    if not ret:
         break
 
     results = model(frame, verbose=False)[0]
